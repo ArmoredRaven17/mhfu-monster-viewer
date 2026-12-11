@@ -2891,7 +2891,9 @@ function buildGroups(){
 // the build runs that code under emulation (C:/MHFU-Extract/tools/vis_emu.py) into monsters.json:
 // `spawnHide` is what spawn hides, and each of `states` is one control whose options show and hide groups.
 // The controls are unnamed ("Part 1..n") until Raven names them (build_viewer.py PART_LABELS). Every monster
-// opens at spawn: every control on its first option.
+// opens at spawn: every control on its first option. A control whose options carry `colour` sets the material
+// colour the pass writes ({group: hex frames}, sRGB like the game's bytes); more than one frame is a pulse the
+// game steps at `hz` (its 30 Hz frame counter): Shen Gaoren's legs.
 function buildFuControls(e){
   if (!state.parts || typeof state.parts !== 'object') state.parts = {};
   if (!e.states.length){
@@ -2918,19 +2920,28 @@ function buildFuControls(e){
     row.appendChild(lab); row.appendChild(sel); monGroupsEl.appendChild(row);
   }
 }
+let fuColoured = [];                       // [{mat, frames, hz}] the chosen colour options paint
 function applyFuState(e){
-  const hidden = new Set(e.spawnHide || []), hideMesh = new Set();
+  const hidden = new Set(e.spawnHide || []), hideMesh = new Set(), colour = new Map();
   for (const c of e.states || []){
     const o = c.options[state.parts[c.id] || 0];
     if (!o) continue;
     for (const k of o.show || []) hidden.delete(k);
     for (const k of o.hide || []) hidden.add(k);
     for (const m of o.hideMeshes || []) hideMesh.add(m);
+    for (const [k, frames] of Object.entries(o.colour || {})) colour.set(k, { frames, hz: c.hz || 30 });
   }
+  fuColoured = [];
   for (const g of Object.values(mounted)) g.traverse(o => {
     if (!(o.isMesh || o.isSkinnedMesh) || !o.userData.fuKey) return;
     o.visible = !hidden.has(o.userData.fuKey) && !hideMesh.has(+o.userData.fuKey.split('/')[0]);
+    const c = colour.get(o.userData.fuKey);
+    if (c) for (const mat of [].concat(o.material)) if (mat && mat.color) fuColoured.push({ mat, frames: c.frames, hz: c.hz });
   });
+  tickFuColours();
+}
+function tickFuColours(t = performance.now() / 1000){
+  for (const f of fuColoured) f.mat.color.set('#' + f.frames[Math.floor(t * f.hz) % f.frames.length]);
 }
 function applyPartState(){
   const e = entry();
@@ -4156,6 +4167,7 @@ renderer.setAnimationLoop(() => {
   inLoopTravel(lastInLoop);
   updateDepthBias();
   paintAnim();
+  tickFuColours();                         // a pulsing colour the game's material pass writes
   // update() would look at the target, which fly does not have
   if (camMode === 'fly') stepFly(); else controls.update();
   stepLighting(); trackLights();           // the key's orbit, and the rig turned to the view
@@ -4167,7 +4179,7 @@ renderer.setAnimationLoop(() => {
 // ---- dev harness ---------------------------------------------------------------------------
 // window.__view exposes the viewer to a console or a test. __view.shot() renders one frame and POSTs the
 // PNG to dev/serve.py, which writes dev/shots/<run>/<name>.png; __view.sweep() shoots every monster.
-window.__view = { camera, controls, scene, world, renderer, frameAll, pose, state, MON, mounted,
+window.__view = { camera, controls, scene, world, renderer, frameAll, pose, state, MON, mounted, tickFuColours,
                   monsterMats, capture: captureHarness, clip: clipHarness, currentSet, applySet,
                   grid: { set: on => { floorGridOn = !!on; paintFloorGrid(); }, info: () => floorGrid.info() } };
 // The Camera, Lighting and Effects panels' hooks, in the MHGU Armor Viewer's shape, so a test can drive them the same

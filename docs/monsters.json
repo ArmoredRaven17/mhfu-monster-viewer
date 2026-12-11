@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-10-25T21:39:54",
+ "generated": "2026-12-11T00:34:38",
  "_about": {
   "rom": "Models, textures, skeletons, animations and names are read from the US game (ULUS10391) by C:\\MHFU-Extract\\tools (DATA.BIN decrypted with the MHFU LookUp app's cipher notes; PAC/PMO/TMH/animation layouts after MHFU-ModKit's docs).",
   "not_rom": "Monster classes and list order are the MHFU LookUp app's (monster_order.json); the names of variants the game calls by their base name are the LookUp app's too. Clips are the game's action entries, at 60 frames a second (a motion steps 2 frames per 30 Hz update)."
@@ -53453,6 +53453,190 @@
        "hideMeshes": []
       }
      ]
+    },
+    {
+     "id": "7b9",
+     "label": "Part 2",
+     "field": "0x7b9",
+     "options": [
+      {
+       "label": "Default",
+       "show": [],
+       "hide": [],
+       "colour": {
+        "0/2": [
+         "192837"
+        ]
+       }
+      },
+      {
+       "label": "State 1",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/2": [
+         "732837",
+         "822837",
+         "732837",
+         "642837"
+        ]
+       }
+      },
+      {
+       "label": "State 2",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/2": [
+         "ed2837",
+         "ff2837",
+         "ed2837",
+         "dc2837"
+        ]
+       }
+      }
+     ],
+     "hz": 30
+    },
+    {
+     "id": "7ba",
+     "label": "Part 3",
+     "field": "0x7ba",
+     "options": [
+      {
+       "label": "Default",
+       "show": [],
+       "hide": [],
+       "colour": {
+        "0/3": [
+         "192837"
+        ]
+       }
+      },
+      {
+       "label": "State 1",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/3": [
+         "732837",
+         "822837",
+         "732837",
+         "642837"
+        ]
+       }
+      },
+      {
+       "label": "State 2",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/3": [
+         "ed2837",
+         "ff2837",
+         "ed2837",
+         "dc2837"
+        ]
+       }
+      }
+     ],
+     "hz": 30
+    },
+    {
+     "id": "7bb",
+     "label": "Part 4",
+     "field": "0x7bb",
+     "options": [
+      {
+       "label": "Default",
+       "show": [],
+       "hide": [],
+       "colour": {
+        "0/0": [
+         "192837"
+        ]
+       }
+      },
+      {
+       "label": "State 1",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/0": [
+         "732837",
+         "822837",
+         "732837",
+         "642837"
+        ]
+       }
+      },
+      {
+       "label": "State 2",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/0": [
+         "ed2837",
+         "ff2837",
+         "ed2837",
+         "dc2837"
+        ]
+       }
+      }
+     ],
+     "hz": 30
+    },
+    {
+     "id": "7bc",
+     "label": "Part 5",
+     "field": "0x7bc",
+     "options": [
+      {
+       "label": "Default",
+       "show": [],
+       "hide": [],
+       "colour": {
+        "0/1": [
+         "192837"
+        ]
+       }
+      },
+      {
+       "label": "State 1",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/1": [
+         "732837",
+         "822837",
+         "732837",
+         "642837"
+        ]
+       }
+      },
+      {
+       "label": "State 2",
+       "show": [],
+       "hide": [],
+       "hideMeshes": [],
+       "colour": {
+        "0/1": [
+         "ed2837",
+         "ff2837",
+         "ed2837",
+         "dc2837"
+        ]
+       }
+      }
+     ],
+     "hz": 30
     }
    ]
   },

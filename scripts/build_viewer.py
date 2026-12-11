@@ -1,12 +1,14 @@
 r"""Build the MHFU Monster Viewer's data from the converted game files.
 
-    python C:\MHFU-Extract\tools\convert.py     # monster PACs -> C:\MHFU-Extract\conv\monster\fNNNN
+    python <EXTRACT>\tools\convert.py           # monster PACs -> <EXTRACT>\conv\monster\fNNNN
     python scripts/build_viewer.py              # conv -> docs/
     python scripts/build_viewer.py --only 75,81 # a subset (monsters.json is rewritten from them)
 
-Reads  C:\MHFU-Extract\conv\monster\fNNNN\  model.glb, anim.glb, tex/NN.png, manifest.json
-       C:\MHFU-Extract\data\f0019.bin        the game's English text (monster names)
-       C:\Coding Repos\MHFU App\web\public\  monster_order.json (class + order) and the monster icons
+<EXTRACT> is the MHFU extract, F:\Monster Hunter Extractions\MHFU-Extract (it was C:\MHFU-Extract, the name the
+notes below still use).
+Reads  <EXTRACT>\conv\monster\fNNNN\  model.glb, anim.glb, tex/NN.png, manifest.json
+       <EXTRACT>\data\f0019.bin        the game's English text (monster names)
+       C:\Coding Repos\MHFU App - Beta\web\public\  monster_order.json (class + order) and the monster icons
 Writes docs/:
   models/monsters/emNNN.glb   the model with its textures taken out (they ship once, as WebP)
   poses/monsters/emNNN.glb    the skeleton nodes + one animation per action entry, keys thinned
@@ -27,9 +29,9 @@ sys.path.insert(0, HERE)
 import reduce_keys
 from glbtools import glb_read, glb_write, bone_nodes
 
-EXTRACT = r'C:\MHFU-Extract'
+EXTRACT = r'F:\Monster Hunter Extractions\MHFU-Extract'
 CONV = os.path.join(EXTRACT, 'conv', 'monster')
-LOOKUP = r'C:\Coding Repos\MHFU App\web\public'
+LOOKUP = r'C:\Coding Repos\MHFU App - Beta\web\public'      # the MHFU LookUp's production clone
 DOCS = os.path.join(REPO, 'docs')
 FIRST_FILE = 6111                    # species s -> f(FIRST_FILE + s)
 
@@ -88,6 +90,7 @@ OPTION_LABELS = {}
 SPAWN_SHOW = {80: ['0/1', '0/5']}
 SEVER_FIELDS = {0x2B8, 0x579}       # the tail cut: the engine also stops drawing mesh 1, the tip (TAIL_DROP)
 BIT_FIELDS = {0x638, 0x774}         # flag words: one control per bit
+COLOUR_HZ = 30                      # the frame counter a pulsing colour steps on (BOOT 0x08850FB8: +1 per update)
 
 
 def part_controls(species, vis, tip):
@@ -112,17 +115,31 @@ def part_controls(species, vis, tip):
             stages = sorted(((min(vals), show, hide) for (show, hide), vals in opts.items()))
             controls.append({'field': field, 'value': None,
                              'options': [{'value': v, 'show': list(show), 'hide': list(hide)} for v, show, hide in stages]})
+    # COLOUR STATES (vis.json colourStates): a field whose value picks the colour the pass writes, one option per
+    # distinct colour, the first being the spawn value 0 (its colour is also the spawn tint, materials.json cbm).
+    # A colour that pulses is its frames of the game's 30 Hz counter (Shen Gaoren's legs).
+    for st in vis.get('colourStates', []):
+        first, *rest = st['outcomes']
+        assert first['values'] == [0], (species, st['field'])
+        controls.append({'field': int(st['field'], 16), 'value': None, 'hz': COLOUR_HZ, 'colour': first['colours'],
+                         'options': [{'show': [], 'hide': [], 'colour': o['colours']} for o in rest]})
     out = []
     for n, c in enumerate(controls, 1):
         cid = f"{c['field']:x}" + (f":{c['value']:x}" if c['value'] is not None else '')
         options = [{'label': OPTION_LABELS.get((species, cid, 0), 'Default'), 'show': [], 'hide': []}]
+        if 'colour' in c:
+            options[0]['colour'] = c['colour']
         for k, o in enumerate(c['options'], 1):
             options.append({'label': OPTION_LABELS.get((species, cid, k), f'State {k}' if len(c['options']) > 1 else 'Changed'),
                             'show': o['show'], 'hide': o['hide'],
                             'hideMeshes': [1] if c['field'] in SEVER_FIELDS and tip else []})
+            if 'colour' in o:
+                options[-1]['colour'] = o['colour']
         out.append({'id': cid, 'label': PART_LABELS.get((species, cid), f'Part {n}'),
                     'field': f"0x{c['field']:x}" + (f" bit {c['value'].bit_length() - 1}" if c['value'] is not None else ''),
                     'options': options})
+        if 'hz' in c:
+            out[-1]['hz'] = c['hz']
     return spawn_hide, out
 
 
